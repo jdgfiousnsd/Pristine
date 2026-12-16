@@ -1,15 +1,12 @@
 import { css } from '@emotion/css';
-import { createSignal, For } from 'solid-js';
+import { createSignal, createStore, For, Match, Show, Switch } from 'solid-js';
 
-// type ComponentId = string
-
-function Component(props: {
-  // previousComponent: Component | null,
-  // nextComponent: Component | null,
-  selectPreviousComponent: () => void,
-  selectNextComponent: () => void,
-  props: { name: string, type: string }[],
-  // innerComponent: any
+function Unit(props: {
+  selectPreviousNode: () => void,
+  selectNextNode: () => void,
+  changeSpecsVisibility: () => void,
+  areSpecsShown: boolean,
+  specs: Spec[],
 }) {
   return (
     <div
@@ -22,60 +19,86 @@ function Component(props: {
       })}
       onKeyDown={e => {
         if (e.code === "ArrowLeft") {
-          props.selectPreviousComponent()
+          props.selectPreviousNode()
         }
         if (e.code === "ArrowRight") {
-          props.selectNextComponent()
+          props.selectNextNode()
         }
       }}
     >
-      <ul
-        class={css({
-          display: "flex",
-          flexDirection: "column"
-        })}
+      <button
+        onClick={() => props.changeSpecsVisibility()}
       >
-        <For each={props.props}>
-          {(prop) => (
-            <li>{prop.name} (<span
-              // class={css({
+        <Switch>
+          <Match when={props.areSpecsShown}>
+              <>Hide</>
+          </Match>
+          <Match when={!props.areSpecsShown}>
+            <>Expand</>
+          </Match>
+        </Switch>
+        </button>
+      <Show
+        when={props.areSpecsShown}
+        fallback={<span>...</span>}
+      >
+        <ul
+          class={css({
+            display: "flex",
+            flexDirection: "column"
+          })}
+        >
+          <For each={props.specs}>
+            {(prop) => (
+              <li>{prop.name} (<span
+                // class={css({
 
-              // })}
-            >
-              {prop.type}
-            </span>)</li>
-          )}
-        </For>
-      </ul>
+                // })}
+              >
+                {prop.type}
+              </span>)</li>
+            )}
+          </For>
+        </ul>
+      </Show>
     </div>
   )
 }
 
-type Component = {
-  previousComponent: Component | null,
-  nextComponent: Component | null,
+function createdEmptyUnit(): Unit {
+  return {
+    specs: [{ name: "Unknown", type: "Unknown" }],
+    isExpanded: false
+  }
 }
 
 export default function App() {
-  const 
-
+  const [units, setUnits] = createStore<Unit[]>([])
   return (
     <>
-      <Component
-        selectPreviousComponent={}
-        selectNextComponent={}
-        // id="1"
-        props={[
-          {
-            name: "name",
-            type: "string"
-          },
-          {
-            name: "type",
-            type: "any"
-          }
-        ]}
-      />
+      <button
+        onClick={() => {
+          setUnits(draft => {
+            draft.push(createdEmptyUnit())
+          })
+        }}
+      >
+        New thingy
+      </button>
+      <For each={units}>
+        {(unit, idx) => (
+          <Unit
+            selectPreviousNode={() => { }}
+            selectNextNode={() => { }}
+            changeSpecsVisibility={() => {
+              setUnits(draft => {
+                draft[idx()].isExpanded = !draft[idx()].isExpanded
+            })}}
+            areSpecsShown={unit.isExpanded}
+            specs={unit.specs}
+          />
+        )}
+      </For>
     </>
   )
 }
