@@ -19,6 +19,7 @@
     "vite": "^8.3.8"
   },
   "dependencies": {
+    "@emotion/css": "^11.13.5",
     "@solidjs/web": "^2.0.0",
     "solid-js": "^2.0.0"
   }
